@@ -1,1 +1,0 @@
-"ds18.c" OPTIMIZE (8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\ds18.lst) OBJECT(.\Objects\ds18.obj)
