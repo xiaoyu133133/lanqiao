@@ -1,4 +1,4 @@
-C51 COMPILER V9.60.7.0   MAIN                                                              07/21/2026 09:38:06 PAGE 1   
+C51 COMPILER V9.60.7.0   MAIN                                                              07/21/2026 09:49:20 PAGE 1   
 
 
 C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
@@ -12,62 +12,66 @@ line level    source
    2          #include "timer.h"
    3          #include "seg.h"
    4          #include "key.h"
-   5          
-   6          unsigned char Seg_Arr[8]={1,2,3,4,5,6,7,8};
-   7          
-   8          unsigned char Seg_Count=0,Key_Count=0;
+   5          #include "led.h"
+   6          
+   7          unsigned char Seg_Arr[8]={1,2,3,4,5,6,7,8};
+   8          unsigned char Led=0xff;
    9          
-  10          unsigned char Seg_Index=0;
+  10          unsigned char Seg_Count=0,Key_Count=0;
   11          
-  12          void Timer1_Isr(void) interrupt 3
-  13          {
-  14   1              Seg_Index++;Seg_Index=Seg_Index%8;
-  15   1              Seg_Count++;Key_Count++;
-  16   1              Seg_Write(Seg_Index,Seg_Arr[Seg_Index]);
-  17   1      }
-  18          
-  19          void Seg_Proc(void)
-  20          {
-  21   1              if(Seg_Count<90) return;
-  22   1              Seg_Count=0;
-  23   1              //
-  24   1              Seg_Arr[0]++;
-  25   1              Seg_Arr[0]%=10;
-  26   1      }
-  27          
-  28          void Key_Proc(void)
-  29          {
-  30   1              static unsigned char val=0,old=0,down=0;//val->本次值，old->上次，down->按下
-  31   1              if(Key_Count<10) return;
-  32   1              Key_Count=0;
-  33   1              val = Key_Read();
-  34   1              down = val&(val^old);
-  35   1              if(down)
-  36   1              {
-  37   2                      Seg_Arr[1]=down;
-  38   2              }
-  39   1              old = val;
-  40   1      }
-  41          
-  42          void main()
-  43          {
-  44   1              Timer1_Init();
-  45   1              while(1)
-  46   1              {
-  47   2                      Seg_Proc();
-  48   2                      Key_Proc();
-  49   2              }
-  50   1      }
+  12          unsigned char Seg_Index=0;
+  13          
+  14          void Timer1_Isr(void) interrupt 3
+  15          {
+  16   1              Seg_Index++;Seg_Index=Seg_Index%8;
+  17   1              Seg_Count++;Key_Count++;
+  18   1              Seg_Write(Seg_Index,Seg_Arr[Seg_Index]);
+  19   1              Led_Write(Led);
+  20   1      }
+  21          
+  22          void Seg_Proc(void)
+  23          {
+  24   1              if(Seg_Count<90) return;
+  25   1              Seg_Count=0;
+  26   1              //
+  27   1              Seg_Arr[0]++;
+  28   1              Seg_Arr[0]%=10;
+  29   1      }
+  30          
+  31          void Key_Proc(void)
+  32          {
+  33   1              static unsigned char val=0,old=0,down=0;//val->本次值，old->上次，down->按下
+  34   1              if(Key_Count<10) return;
+  35   1              Key_Count=0;
+  36   1              val = Key_Read();
+  37   1              down = val&(val^old);
+  38   1              if(down)
+  39   1              {
+  40   2                      Seg_Arr[1]=down;
+  41   2              }
+  42   1              old = val;
+  43   1      }
+  44          
+  45          
+  46          void main()
+  47          {
+  48   1              Timer1_Init();
+  49   1              while(1)
+  50   1              {
+  51   2                      Seg_Proc();
+  52   2                      Key_Proc();
+  53   2              }
+  54   1      }
+C51 COMPILER V9.60.7.0   MAIN                                                              07/21/2026 09:49:20 PAGE 2   
+
 
 
 MODULE INFORMATION:   STATIC OVERLAYABLE
-   CODE SIZE        =    141    ----
-C51 COMPILER V9.60.7.0   MAIN                                                              07/21/2026 09:38:06 PAGE 2   
-
+   CODE SIZE        =    148    ----
    CONSTANT SIZE    =   ----    ----
    XDATA SIZE       =   ----    ----
    PDATA SIZE       =   ----    ----
-   DATA SIZE        =     14    ----
+   DATA SIZE        =     15    ----
    IDATA SIZE       =   ----    ----
    BIT SIZE         =   ----    ----
 END OF MODULE INFORMATION.

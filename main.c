@@ -2,8 +2,10 @@
 #include "timer.h"
 #include "seg.h"
 #include "key.h"
+#include "led.h"
 
 unsigned char Seg_Arr[8]={1,2,3,4,5,6,7,8};
+unsigned char Led=0xff;
 
 unsigned char Seg_Count=0,Key_Count=0;
 
@@ -14,6 +16,7 @@ void Timer1_Isr(void) interrupt 3
 	Seg_Index++;Seg_Index=Seg_Index%8;
 	Seg_Count++;Key_Count++;
 	Seg_Write(Seg_Index,Seg_Arr[Seg_Index]);
+	Led_Write(Led);
 }
 
 void Seg_Proc(void)
@@ -38,6 +41,7 @@ void Key_Proc(void)
 	}
 	old = val;
 }
+
 
 void main()
 {
