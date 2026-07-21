@@ -54,10 +54,10 @@ void Seg_Proc(void)
 	{
 		Seg_Arr[0]=Time[0]/10;
 		Seg_Arr[1]=Time[0]%10;
-		
+		Seg_Arr[2]=17;
 		Seg_Arr[3]=Time[1]/10;
 		Seg_Arr[4]=Time[1]%10;
-		
+		Seg_Arr[5]=17;
 		Seg_Arr[6]=Time[2]/10;
 		Seg_Arr[7]=Time[2]%10;
 	}
@@ -68,6 +68,9 @@ void Seg_Proc(void)
 		Seg_Arr[2]=Freq/100%10;
 		Seg_Arr[3]=Freq/10%10;
 		Seg_Arr[4]=Freq%10;
+		Seg_Arr[5]=16;
+		Seg_Arr[6]=16;
+		Seg_Arr[7]=16;
 	}
 }
 
