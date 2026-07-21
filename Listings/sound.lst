@@ -1,0 +1,64 @@
+C51 COMPILER V9.60.7.0   SOUND                                                             07/21/2026 16:01:37 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE SOUND
+OBJECT MODULE PLACED IN .\Objects\sound.obj
+COMPILER INVOKED BY: D:\Keil 5\Download\C51\BIN\C51.EXE sound.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\List
+                    -ings\sound.lst) OBJECT(.\Objects\sound.obj)
+
+line level    source
+
+   1          #include "sound.h"
+   2          #include <intrins.h>
+   3          
+   4          void Delay12us(void)    //@12.000MHz
+   5          {
+   6   1              unsigned char data i;
+   7   1      
+   8   1              _nop_();
+   9   1              _nop_();
+  10   1              i = 33;
+  11   1              while (--i);
+  12   1      }
+  13          
+  14          
+  15          void Sound_Start(void)
+  16          {
+  17   1              unsigned char i=0;
+  18   1              for(i=0;i<8;i++)
+  19   1              {
+  20   2                      P10=0;
+  21   2                      Delay12us();
+  22   2                      P10=1;
+  23   2                      Delay12us();
+  24   2              }
+  25   1      }
+  26          
+  27          unsigned char Sound_Read(void)
+  28          {
+  29   1              unsigned char distance=0;
+  30   1              unsigned int time=0;
+  31   1              CH=0;CL=0;
+  32   1              Sound_Start();
+  33   1              CR=1;
+  34   1              while(CF==0&&P11==1);
+  35   1              CR=0;
+  36   1              if(CF==1) CF=0;
+  37   1              else time=(CH<<8)|CL;
+  38   1              distance = time*0.017; //单位cm
+  39   1              return distance;
+  40   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =     88    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

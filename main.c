@@ -8,24 +8,25 @@
 #include "at24.h"
 #include "ds13.h"
 #include "ne.h"
+#include "sound.h"
 
 unsigned char Seg_Arr[8]={1,2,3+30,4,5,6+30,7,8};
 unsigned char Time[3]={12,15,30}; //时-分-秒
 unsigned char Led=0xff;//1111 1111 代表全亮
 
 unsigned char Seg_Count=0,Key_Count=0,Pcf_Count=0;
-unsigned int Ds18_Count=0,At24_Count=0,Ds13_Count=0,Ne_Count=0;
+unsigned int Ds18_Count=0,At24_Count=0,Ds13_Count=0,Ne_Count=0,Sound_Count=0;
 
 unsigned char Seg_Index=0;
 unsigned char Seg_Mode=0;
-unsigned char Pcf_Val=0,At24_Val=0;
+unsigned char Pcf_Val=0,At24_Val=0,Sound_Val=0;
 unsigned int Freq=0;
 float t=0;
 
 void Timer1_Isr(void) interrupt 3
 {
 	Seg_Index++;Seg_Index=Seg_Index%8;
-	Seg_Count++;Key_Count++;Ds18_Count++;Pcf_Count++;At24_Count++;Ds13_Count++;Ne_Count++;
+	Seg_Count++;Key_Count++;Ds18_Count++;Pcf_Count++;At24_Count++;Ds13_Count++;Ne_Count++;Sound_Count++;
 	if(Ne_Count>=1000)
 	{
 		Ne_Count=0;
@@ -69,8 +70,8 @@ void Seg_Proc(void)
 		Seg_Arr[3]=Freq/10%10;
 		Seg_Arr[4]=Freq%10;
 		Seg_Arr[5]=16;
-		Seg_Arr[6]=16;
-		Seg_Arr[7]=16;
+		Seg_Arr[6]=Sound_Val/10;
+		Seg_Arr[7]=Sound_Val%10;
 	}
 }
 
@@ -116,12 +117,19 @@ void Ds13_Proc(void)
 	Ds13_Read(Time);
 }
 
+void Sound_Proc(void)
+{
+	if(Sound_Count<500) return;
+	Sound_Count=0;
+	Sound_Val=Sound_Read();
+}
+
 void main()
 {
 	Timer0_Init();
 	Timer1_Init();
 	Ds13_Init();
-	//At24_Write(0x00,0xaa);
+	At24_Write(0x00,0xaa);
 	while(1)
 	{
 		Seg_Proc();
@@ -130,5 +138,6 @@ void main()
 		Pcf_Proc();
 		At24_Proc();
 		Ds13_Proc();
+		Sound_Proc();
 	}
 }
