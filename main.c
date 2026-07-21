@@ -12,25 +12,28 @@
 #include "ne.h"
 #include "sound.h"
 #include "serial.h"
+#include "relay.h"
 
 unsigned char Seg_Arr[8]={1,2,3+30,4,5,6+30,7,8};
-unsigned char Serial_Buf[20]={0};
+idata unsigned char Serial_Buf[20]={0};
 unsigned char Time[3]={12,15,30}; //时-分-秒
 unsigned char Led=0xff;//1111 1111 代表全亮
 
 unsigned char Seg_Count=0,Key_Count=0,Pcf_Count=0,Serial_Count=0;
-unsigned int Ds18_Count=0,At24_Count=0,Ds13_Count=0,Ne_Count=0,Sound_Count=0;
+unsigned int Ds18_Count=0,At24_Count=0,Ds13_Count=0,Ne_Count=0,Sound_Count=0,Relay_Count=0;
 
 unsigned char Seg_Index=0,Serial_Index=0;
 unsigned char Seg_Mode=0;
 unsigned char Pcf_Val=0,At24_Val=0,Sound_Val=0;
+unsigned char Relay_Val=0;
 unsigned int Freq=0;
 float t=0;
+int a=0;
 
 void Timer1_Isr(void) interrupt 3
 {
 	Seg_Index++;Seg_Index=Seg_Index%8;
-	Seg_Count++;Key_Count++;Ds18_Count++;Pcf_Count++;At24_Count++;Ds13_Count++;Ne_Count++;Sound_Count++;
+	Seg_Count++;Key_Count++;Ds18_Count++;Pcf_Count++;At24_Count++;Ds13_Count++;Ne_Count++;Sound_Count++;Relay_Count++;
 	if(Ne_Count>=1000)
 	{
 		Ne_Count=0;
@@ -137,9 +140,18 @@ void Serial_Proc(void)
 	if(Serial_Count<10) return;
 	Serial_Count=0;
 	Serial_Buf[Serial_Index]=0; //停止符
-	printf(Serial_Buf);
+	sscanf(Serial_Buf,"a=%d",&a);
+	printf("%d",a);
 	Serial_Index=0;
 	memset(Serial_Buf,0,20);	
+}
+
+void Relay_Proc(void)
+{
+	if(Relay_Count<1000) return;
+	Relay_Count=0;
+	Relay_Val=~Relay_Val;
+	Relay_Write(Relay_Val);
 }
 
 void main()
@@ -159,6 +171,7 @@ void main()
 		Ds13_Proc();
 		Sound_Proc();
 		Serial_Proc();
+		Relay_Proc();
 	}
 }
 
