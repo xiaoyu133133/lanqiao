@@ -6,21 +6,24 @@
 #include "ds18.h"
 #include "pcf.h"
 #include "at24.h"
+#include "ds13.h"
 
 unsigned char Seg_Arr[8]={1,2,3+30,4,5,6+30,7,8};
+unsigned char Time[3]={12,15,30}; //时-分-秒
 unsigned char Led=0xff;//1111 1111 代表全亮
 
 unsigned char Seg_Count=0,Key_Count=0,Pcf_Count=0;
-unsigned int Ds18_Count=0,At24_Count=0;
+unsigned int Ds18_Count=0,At24_Count=0,Ds13_Count=0;
 
 unsigned char Seg_Index=0;
+unsigned char Seg_Mode=0;
 unsigned char Pcf_Val=0,At24_Val=0;
 float t=0;
 
 void Timer1_Isr(void) interrupt 3
 {
 	Seg_Index++;Seg_Index=Seg_Index%8;
-	Seg_Count++;Key_Count++;Ds18_Count++;Pcf_Count++;At24_Count++;
+	Seg_Count++;Key_Count++;Ds18_Count++;Pcf_Count++;At24_Count++;Ds13_Count++;
 	Seg_Write(Seg_Index,Seg_Arr[Seg_Index]%30,Seg_Arr[Seg_Index]/30);
 	Led_Write(Led);
 }
@@ -29,14 +32,28 @@ void Seg_Proc(void)
 {
 	if(Seg_Count<90) return;
 	Seg_Count=0;
-	Seg_Arr[0]=(unsigned char)t/10;
-	Seg_Arr[1]=(unsigned char)t%10+30;
-	Seg_Arr[2]=(unsigned int)(t*10)%10;
-	Seg_Arr[3]=Pcf_Val/100;
-	Seg_Arr[4]=Pcf_Val/10%10;
-	Seg_Arr[5]=Pcf_Val%10;
-	Seg_Arr[6]=At24_Val/16;
-	Seg_Arr[7]=At24_Val%16;
+	if(Seg_Mode==0)
+	{
+		Seg_Arr[0]=(unsigned char)t/10;
+		Seg_Arr[1]=(unsigned char)t%10+30;
+		Seg_Arr[2]=(unsigned int)(t*10)%10;
+		Seg_Arr[3]=Pcf_Val/100;
+		Seg_Arr[4]=Pcf_Val/10%10;
+		Seg_Arr[5]=Pcf_Val%10;
+		Seg_Arr[6]=At24_Val/16;
+		Seg_Arr[7]=At24_Val%16;
+	}
+	else if(Seg_Mode==1)
+	{
+		Seg_Arr[0]=Time[0]/10;
+		Seg_Arr[1]=Time[0]%10;
+		
+		Seg_Arr[3]=Time[1]/10;
+		Seg_Arr[4]=Time[1]%10;
+		
+		Seg_Arr[6]=Time[2]/10;
+		Seg_Arr[7]=Time[2]%10;
+	}
 }
 
 void Key_Proc(void)
@@ -46,9 +63,9 @@ void Key_Proc(void)
 	Key_Count=0;
 	val = Key_Read();
 	down = val&(val^old);
-	if(down)
+	if(down==4)
 	{
-		Seg_Arr[1]=down;
+		Seg_Mode++;Seg_Mode%=2;
 	}
 	old = val;
 }
@@ -74,9 +91,17 @@ void At24_Proc(void)
 	At24_Val=At24_Read(0x00);
 }
 
+void Ds13_Proc(void)
+{
+	if(Ds13_Count<1000) return;
+	Ds13_Count=0;
+	Ds13_Read(Time);
+}
+
 void main()
 {
 	Timer1_Init();
+	Ds13_Init();
 	//At24_Write(0x00,0xaa);
 	while(1)
 	{
@@ -85,5 +110,6 @@ void main()
 		Ds18_Proc();
 		Pcf_Proc();
 		At24_Proc();
+		Ds13_Proc();
 	}
 }

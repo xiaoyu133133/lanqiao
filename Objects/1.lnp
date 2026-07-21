@@ -7,6 +7,7 @@
 ".\Objects\ds18.obj",
 ".\Objects\i2c.obj",
 ".\Objects\pcf.obj",
-".\Objects\at24.obj" 
+".\Objects\at24.obj",
+".\Objects\ds13.obj" 
 TO ".\Objects\1" 
 PRINT(".\Listings\1.m51") RAMSIZE(256) 
