@@ -1,4 +1,4 @@
-C51 COMPILER V9.60.7.0   MAIN                                                              07/21/2026 09:49:20 PAGE 1   
+C51 COMPILER V9.60.7.0   MAIN                                                              07/21/2026 09:58:39 PAGE 1   
 
 
 C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
@@ -14,8 +14,8 @@ line level    source
    4          #include "key.h"
    5          #include "led.h"
    6          
-   7          unsigned char Seg_Arr[8]={1,2,3,4,5,6,7,8};
-   8          unsigned char Led=0xff;
+   7          unsigned char Seg_Arr[8]={1,2,3+30,4,5,6+30,7,8};
+   8          unsigned char Led=0xff;//1111 1111 代表全亮
    9          
   10          unsigned char Seg_Count=0,Key_Count=0;
   11          
@@ -25,7 +25,7 @@ line level    source
   15          {
   16   1              Seg_Index++;Seg_Index=Seg_Index%8;
   17   1              Seg_Count++;Key_Count++;
-  18   1              Seg_Write(Seg_Index,Seg_Arr[Seg_Index]);
+  18   1              Seg_Write(Seg_Index,Seg_Arr[Seg_Index]%30,Seg_Arr[Seg_Index]/30);
   19   1              Led_Write(Led);
   20   1      }
   21          
@@ -62,12 +62,12 @@ line level    source
   52   2                      Key_Proc();
   53   2              }
   54   1      }
-C51 COMPILER V9.60.7.0   MAIN                                                              07/21/2026 09:49:20 PAGE 2   
+C51 COMPILER V9.60.7.0   MAIN                                                              07/21/2026 09:58:39 PAGE 2   
 
 
 
 MODULE INFORMATION:   STATIC OVERLAYABLE
-   CODE SIZE        =    148    ----
+   CODE SIZE        =    160    ----
    CONSTANT SIZE    =   ----    ----
    XDATA SIZE       =   ----    ----
    PDATA SIZE       =   ----    ----

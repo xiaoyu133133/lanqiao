@@ -4,8 +4,8 @@
 #include "key.h"
 #include "led.h"
 
-unsigned char Seg_Arr[8]={1,2,3,4,5,6,7,8};
-unsigned char Led=0xff;
+unsigned char Seg_Arr[8]={1,2,3+30,4,5,6+30,7,8};
+unsigned char Led=0xff;//1111 1111 代表全亮
 
 unsigned char Seg_Count=0,Key_Count=0;
 
@@ -15,7 +15,7 @@ void Timer1_Isr(void) interrupt 3
 {
 	Seg_Index++;Seg_Index=Seg_Index%8;
 	Seg_Count++;Key_Count++;
-	Seg_Write(Seg_Index,Seg_Arr[Seg_Index]);
+	Seg_Write(Seg_Index,Seg_Arr[Seg_Index]%30,Seg_Arr[Seg_Index]/30);
 	Led_Write(Led);
 }
 

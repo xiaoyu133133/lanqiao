@@ -1865,9 +1865,9 @@
       <ActiveTab>0</ActiveTab>
       <Doc>
         <Name>.\main.c</Name>
-        <ColumnNumber>19</ColumnNumber>
+        <ColumnNumber>43</ColumnNumber>
         <TopLine>1</TopLine>
-        <CurrentLine>19</CurrentLine>
+        <CurrentLine>7</CurrentLine>
         <Folding>1</Folding>
         <ContractedFolders></ContractedFolders>
         <PaneID>0</PaneID>
@@ -1901,7 +1901,7 @@
       </Doc>
       <Doc>
         <Name>.\seg.h</Name>
-        <ColumnNumber>50</ColumnNumber>
+        <ColumnNumber>72</ColumnNumber>
         <TopLine>1</TopLine>
         <CurrentLine>3</CurrentLine>
         <Folding>1</Folding>
@@ -1928,9 +1928,9 @@
       </Doc>
       <Doc>
         <Name>.\Led.c</Name>
-        <ColumnNumber>0</ColumnNumber>
+        <ColumnNumber>1</ColumnNumber>
         <TopLine>1</TopLine>
-        <CurrentLine>3</CurrentLine>
+        <CurrentLine>8</CurrentLine>
         <Folding>1</Folding>
         <ContractedFolders></ContractedFolders>
         <PaneID>0</PaneID>

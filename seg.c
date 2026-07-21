@@ -2,7 +2,7 @@
 
 unsigned char Seg_Table[]={0xc0,0xf9,0xa4,0xb0,0x99,0x92,0x82,0xf8,0x80,0x90,0x88,0x83,0xc6,0xa1,0x86,0x8e,0xbf};//0-15  16进制
 
-void Seg_Write(unsigned char pos,unsigned char val)
+void Seg_Write(unsigned char pos,unsigned char val,unsigned char point)//point 1->要小数点 0->不要
 {
 	//消影
 	P0=0xff;
@@ -16,6 +16,7 @@ void Seg_Write(unsigned char pos,unsigned char val)
 	
 	//段选
 	P0=Seg_Table[val];
+	if(point) P0&=0x7f;
 	P2=(P2&0x1f)|0xe0;
 	P2=P2&0x1f;
 }
