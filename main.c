@@ -7,23 +7,30 @@
 #include "pcf.h"
 #include "at24.h"
 #include "ds13.h"
+#include "ne.h"
 
 unsigned char Seg_Arr[8]={1,2,3+30,4,5,6+30,7,8};
 unsigned char Time[3]={12,15,30}; //时-分-秒
 unsigned char Led=0xff;//1111 1111 代表全亮
 
 unsigned char Seg_Count=0,Key_Count=0,Pcf_Count=0;
-unsigned int Ds18_Count=0,At24_Count=0,Ds13_Count=0;
+unsigned int Ds18_Count=0,At24_Count=0,Ds13_Count=0,Ne_Count=0;
 
 unsigned char Seg_Index=0;
 unsigned char Seg_Mode=0;
 unsigned char Pcf_Val=0,At24_Val=0;
+unsigned int Freq=0;
 float t=0;
 
 void Timer1_Isr(void) interrupt 3
 {
 	Seg_Index++;Seg_Index=Seg_Index%8;
-	Seg_Count++;Key_Count++;Ds18_Count++;Pcf_Count++;At24_Count++;Ds13_Count++;
+	Seg_Count++;Key_Count++;Ds18_Count++;Pcf_Count++;At24_Count++;Ds13_Count++;Ne_Count++;
+	if(Ne_Count>=1000)
+	{
+		Ne_Count=0;
+		Freq=Ne_Read();
+	}
 	Seg_Write(Seg_Index,Seg_Arr[Seg_Index]%30,Seg_Arr[Seg_Index]/30);
 	Led_Write(Led);
 }
@@ -54,6 +61,14 @@ void Seg_Proc(void)
 		Seg_Arr[6]=Time[2]/10;
 		Seg_Arr[7]=Time[2]%10;
 	}
+	else if(Seg_Mode==2)
+	{
+		Seg_Arr[0]=Freq/10000;
+		Seg_Arr[1]=Freq/1000%10;
+		Seg_Arr[2]=Freq/100%10;
+		Seg_Arr[3]=Freq/10%10;
+		Seg_Arr[4]=Freq%10;
+	}
 }
 
 void Key_Proc(void)
@@ -65,7 +80,7 @@ void Key_Proc(void)
 	down = val&(val^old);
 	if(down==4)
 	{
-		Seg_Mode++;Seg_Mode%=2;
+		Seg_Mode++;Seg_Mode%=3;
 	}
 	old = val;
 }
@@ -100,6 +115,7 @@ void Ds13_Proc(void)
 
 void main()
 {
+	Timer0_Init();
 	Timer1_Init();
 	Ds13_Init();
 	//At24_Write(0x00,0xaa);

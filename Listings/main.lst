@@ -1,4 +1,4 @@
-C51 COMPILER V9.60.7.0   MAIN                                                              07/21/2026 14:55:09 PAGE 1   
+C51 COMPILER V9.60.7.0   MAIN                                                              07/21/2026 15:20:09 PAGE 1   
 
 
 C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
@@ -17,124 +17,140 @@ line level    source
    7          #include "pcf.h"
    8          #include "at24.h"
    9          #include "ds13.h"
-  10          
-  11          unsigned char Seg_Arr[8]={1,2,3+30,4,5,6+30,7,8};
-  12          unsigned char Time[3]={12,15,30}; //时-分-秒
-  13          unsigned char Led=0xff;//1111 1111 代表全亮
-  14          
-  15          unsigned char Seg_Count=0,Key_Count=0,Pcf_Count=0;
-  16          unsigned int Ds18_Count=0,At24_Count=0,Ds13_Count=0;
-  17          
-  18          unsigned char Seg_Index=0;
-  19          unsigned char Seg_Mode=0;
-  20          unsigned char Pcf_Val=0,At24_Val=0;
-  21          float t=0;
-  22          
-  23          void Timer1_Isr(void) interrupt 3
-  24          {
-  25   1              Seg_Index++;Seg_Index=Seg_Index%8;
-  26   1              Seg_Count++;Key_Count++;Ds18_Count++;Pcf_Count++;At24_Count++;Ds13_Count++;
-  27   1              Seg_Write(Seg_Index,Seg_Arr[Seg_Index]%30,Seg_Arr[Seg_Index]/30);
-  28   1              Led_Write(Led);
-  29   1      }
-  30          
-  31          void Seg_Proc(void)
-  32          {
-  33   1              if(Seg_Count<90) return;
-  34   1              Seg_Count=0;
-  35   1              if(Seg_Mode==0)
-  36   1              {
-  37   2                      Seg_Arr[0]=(unsigned char)t/10;
-  38   2                      Seg_Arr[1]=(unsigned char)t%10+30;
-  39   2                      Seg_Arr[2]=(unsigned int)(t*10)%10;
-  40   2                      Seg_Arr[3]=Pcf_Val/100;
-  41   2                      Seg_Arr[4]=Pcf_Val/10%10;
-  42   2                      Seg_Arr[5]=Pcf_Val%10;
-  43   2                      Seg_Arr[6]=At24_Val/16;
-  44   2                      Seg_Arr[7]=At24_Val%16;
-  45   2              }
-  46   1              else if(Seg_Mode==1)
-  47   1              {
-  48   2                      Seg_Arr[0]=Time[0]/10;
-  49   2                      Seg_Arr[1]=Time[0]%10;
-  50   2                      
-  51   2                      Seg_Arr[3]=Time[1]/10;
-  52   2                      Seg_Arr[4]=Time[1]%10;
-  53   2                      
-  54   2                      Seg_Arr[6]=Time[2]/10;
-C51 COMPILER V9.60.7.0   MAIN                                                              07/21/2026 14:55:09 PAGE 2   
+  10          #include "ne.h"
+  11          
+  12          unsigned char Seg_Arr[8]={1,2,3+30,4,5,6+30,7,8};
+  13          unsigned char Time[3]={12,15,30}; //时-分-秒
+  14          unsigned char Led=0xff;//1111 1111 代表全亮
+  15          
+  16          unsigned char Seg_Count=0,Key_Count=0,Pcf_Count=0;
+  17          unsigned int Ds18_Count=0,At24_Count=0,Ds13_Count=0,Ne_Count=0;
+  18          
+  19          unsigned char Seg_Index=0;
+  20          unsigned char Seg_Mode=0;
+  21          unsigned char Pcf_Val=0,At24_Val=0;
+  22          unsigned int Freq=0;
+  23          float t=0;
+  24          
+  25          void Timer1_Isr(void) interrupt 3
+  26          {
+  27   1              Seg_Index++;Seg_Index=Seg_Index%8;
+  28   1              Seg_Count++;Key_Count++;Ds18_Count++;Pcf_Count++;At24_Count++;Ds13_Count++;Ne_Count++;
+  29   1              if(Ne_Count>=1000)
+  30   1              {
+  31   2                      Ne_Count=0;
+  32   2                      Freq=Ne_Read();
+  33   2              }
+  34   1              Seg_Write(Seg_Index,Seg_Arr[Seg_Index]%30,Seg_Arr[Seg_Index]/30);
+  35   1              Led_Write(Led);
+  36   1      }
+  37          
+  38          void Seg_Proc(void)
+  39          {
+  40   1              if(Seg_Count<90) return;
+  41   1              Seg_Count=0;
+  42   1              if(Seg_Mode==0)
+  43   1              {
+  44   2                      Seg_Arr[0]=(unsigned char)t/10;
+  45   2                      Seg_Arr[1]=(unsigned char)t%10+30;
+  46   2                      Seg_Arr[2]=(unsigned int)(t*10)%10;
+  47   2                      Seg_Arr[3]=Pcf_Val/100;
+  48   2                      Seg_Arr[4]=Pcf_Val/10%10;
+  49   2                      Seg_Arr[5]=Pcf_Val%10;
+  50   2                      Seg_Arr[6]=At24_Val/16;
+  51   2                      Seg_Arr[7]=At24_Val%16;
+  52   2              }
+  53   1              else if(Seg_Mode==1)
+  54   1              {
+C51 COMPILER V9.60.7.0   MAIN                                                              07/21/2026 15:20:09 PAGE 2   
 
-  55   2                      Seg_Arr[7]=Time[2]%10;
-  56   2              }
-  57   1      }
-  58          
-  59          void Key_Proc(void)
-  60          {
-  61   1              static unsigned char val=0,old=0,down=0;//val->本次值，old->上次，down->按下
-  62   1              if(Key_Count<10) return;
-  63   1              Key_Count=0;
-  64   1              val = Key_Read();
-  65   1              down = val&(val^old);
-  66   1              if(down==4)
-  67   1              {
-  68   2                      Seg_Mode++;Seg_Mode%=2;
-  69   2              }
-  70   1              old = val;
-  71   1      }
-  72          
-  73          void Ds18_Proc(void)
-  74          {
-  75   1              if(Ds18_Count<750) return;
-  76   1              Ds18_Count=0;
-  77   1              t=Ds18_Read();
-  78   1      }
-  79          
-  80          void Pcf_Proc(void)
-  81          {
-  82   1              if(Pcf_Count<200) return;
-  83   1              Pcf_Count=0;
-  84   1              Pcf_Val=Pcf_Read(0x03);
-  85   1      }
-  86          
-  87          void At24_Proc(void)
-  88          {
-  89   1              if(At24_Count<1000) return;
-  90   1              At24_Count=0;
-  91   1              At24_Val=At24_Read(0x00);
-  92   1      }
-  93          
-  94          void Ds13_Proc(void)
-  95          {
-  96   1              if(Ds13_Count<1000) return;
-  97   1              Ds13_Count=0;
-  98   1              Ds13_Read(Time);
-  99   1      }
- 100          
- 101          void main()
- 102          {
- 103   1              Timer1_Init();
- 104   1              Ds13_Init();
- 105   1              //At24_Write(0x00,0xaa);
- 106   1              while(1)
- 107   1              {
- 108   2                      Seg_Proc();
- 109   2                      Key_Proc();
- 110   2                      Ds18_Proc();
- 111   2                      Pcf_Proc();
- 112   2                      At24_Proc();
- 113   2                      Ds13_Proc();
- 114   2              }
- 115   1      }
+  55   2                      Seg_Arr[0]=Time[0]/10;
+  56   2                      Seg_Arr[1]=Time[0]%10;
+  57   2                      
+  58   2                      Seg_Arr[3]=Time[1]/10;
+  59   2                      Seg_Arr[4]=Time[1]%10;
+  60   2                      
+  61   2                      Seg_Arr[6]=Time[2]/10;
+  62   2                      Seg_Arr[7]=Time[2]%10;
+  63   2              }
+  64   1              else if(Seg_Mode==2)
+  65   1              {
+  66   2                      Seg_Arr[0]=Freq/10000;
+  67   2                      Seg_Arr[1]=Freq/1000%10;
+  68   2                      Seg_Arr[2]=Freq/100%10;
+  69   2                      Seg_Arr[3]=Freq/10%10;
+  70   2                      Seg_Arr[4]=Freq%10;
+  71   2              }
+  72   1      }
+  73          
+  74          void Key_Proc(void)
+  75          {
+  76   1              static unsigned char val=0,old=0,down=0;//val->本次值，old->上次，down->按下
+  77   1              if(Key_Count<10) return;
+  78   1              Key_Count=0;
+  79   1              val = Key_Read();
+  80   1              down = val&(val^old);
+  81   1              if(down==4)
+  82   1              {
+  83   2                      Seg_Mode++;Seg_Mode%=3;
+  84   2              }
+  85   1              old = val;
+  86   1      }
+  87          
+  88          void Ds18_Proc(void)
+  89          {
+  90   1              if(Ds18_Count<750) return;
+  91   1              Ds18_Count=0;
+  92   1              t=Ds18_Read();
+  93   1      }
+  94          
+  95          void Pcf_Proc(void)
+  96          {
+  97   1              if(Pcf_Count<200) return;
+  98   1              Pcf_Count=0;
+  99   1              Pcf_Val=Pcf_Read(0x03);
+ 100   1      }
+ 101          
+ 102          void At24_Proc(void)
+ 103          {
+ 104   1              if(At24_Count<1000) return;
+ 105   1              At24_Count=0;
+ 106   1              At24_Val=At24_Read(0x00);
+ 107   1      }
+ 108          
+ 109          void Ds13_Proc(void)
+ 110          {
+ 111   1              if(Ds13_Count<1000) return;
+ 112   1              Ds13_Count=0;
+ 113   1              Ds13_Read(Time);
+ 114   1      }
+ 115          
+ 116          void main()
+C51 COMPILER V9.60.7.0   MAIN                                                              07/21/2026 15:20:09 PAGE 3   
 
-C51 COMPILER V9.60.7.0   MAIN                                                              07/21/2026 14:55:09 PAGE 3   
+ 117          {
+ 118   1              Timer0_Init();
+ 119   1              Timer1_Init();
+ 120   1              Ds13_Init();
+ 121   1              //At24_Write(0x00,0xaa);
+ 122   1              while(1)
+ 123   1              {
+ 124   2                      Seg_Proc();
+ 125   2                      Key_Proc();
+ 126   2                      Ds18_Proc();
+ 127   2                      Pcf_Proc();
+ 128   2                      At24_Proc();
+ 129   2                      Ds13_Proc();
+ 130   2              }
+ 131   1      }
 
 
 MODULE INFORMATION:   STATIC OVERLAYABLE
-   CODE SIZE        =    454    ----
+   CODE SIZE        =    586    ----
    CONSTANT SIZE    =   ----    ----
    XDATA SIZE       =   ----    ----
    PDATA SIZE       =   ----    ----
-   DATA SIZE        =     32    ----
+   DATA SIZE        =     36    ----
    IDATA SIZE       =   ----    ----
    BIT SIZE         =   ----    ----
 END OF MODULE INFORMATION.

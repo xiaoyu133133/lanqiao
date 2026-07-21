@@ -476,6 +476,16 @@
               <FileType>5</FileType>
               <FilePath>.\ds13.h</FilePath>
             </File>
+            <File>
+              <FileName>ne.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\ne.c</FilePath>
+            </File>
+            <File>
+              <FileName>ne.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\ne.h</FilePath>
+            </File>
           </Files>
         </Group>
       </Groups>

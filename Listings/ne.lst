@@ -1,0 +1,45 @@
+C51 COMPILER V9.60.7.0   NE                                                                07/21/2026 15:18:24 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE NE
+OBJECT MODULE PLACED IN .\Objects\ne.obj
+COMPILER INVOKED BY: D:\Keil 5\Download\C51\BIN\C51.EXE ne.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listing
+                    -s\ne.lst) OBJECT(.\Objects\ne.obj)
+
+line level    source
+
+   1          #include "ne.h" 
+   2          
+   3          void Timer0_Init(void)          //100微秒@12.000MHz
+   4          {
+   5   1              AUXR &= 0x7F;                   //定时器时钟12T模式
+   6   1              TMOD &= 0xF0;                   //设置定时器模式  //低四位清0
+   7   1              TMOD |= 0x05;                   //设置计数器模式
+   8   1              TL0 = 0x00;                             //设置定时初始值
+   9   1              TH0 = 0x00;                             //设置定时初始值
+  10   1              TF0 = 0;                                //清除TF0标志
+  11   1              TR0 = 1;                                //定时器0开始计时
+  12   1      }
+  13          
+  14          unsigned int Ne_Read(void)
+  15          {
+  16   1              unsigned int Freq=0;
+  17   1              Freq=(TH0<<8)|TL0;
+  18   1              TL0 = 0x00;
+  19   1              TH0 = 0x00;
+  20   1              return Freq;
+  21   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =     33    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)
