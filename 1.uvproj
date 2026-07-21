@@ -456,6 +456,16 @@
               <FileType>5</FileType>
               <FilePath>.\pcf.h</FilePath>
             </File>
+            <File>
+              <FileName>at24.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\at24.c</FilePath>
+            </File>
+            <File>
+              <FileName>at24.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\at24.h</FilePath>
+            </File>
           </Files>
         </Group>
       </Groups>

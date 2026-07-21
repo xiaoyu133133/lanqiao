@@ -1,0 +1,56 @@
+C51 COMPILER V9.60.7.0   AT24                                                              07/21/2026 11:36:17 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE AT24
+OBJECT MODULE PLACED IN .\Objects\at24.obj
+COMPILER INVOKED BY: D:\Keil 5\Download\C51\BIN\C51.EXE at24.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listi
+                    -ngs\at24.lst) OBJECT(.\Objects\at24.obj)
+
+line level    source
+
+   1          #include "at24.h"
+   2          
+   3          void At24_Write(unsigned char Address,unsigned char val)
+   4          {
+   5   1              I2CStart();
+   6   1              I2CSendByte(0xa0);
+   7   1              I2CWaitAck();
+   8   1              I2CSendByte(Address);
+   9   1              I2CWaitAck();
+  10   1              I2CSendByte(val);
+  11   1              I2CWaitAck();
+  12   1              I2C_Delay(200);
+  13   1              I2CStop();
+  14   1      }
+  15          
+  16          unsigned char At24_Read(unsigned char Address)
+  17          {
+  18   1              unsigned char val=0;
+  19   1              I2CStart();
+  20   1              I2CSendByte(0xa0);
+  21   1              I2CWaitAck();
+  22   1              I2CSendByte(Address);
+  23   1              I2CWaitAck();
+  24   1              
+  25   1              I2CStart();
+  26   1              I2CSendByte(0xa1);
+  27   1              I2CWaitAck();
+  28   1              val=I2CReceiveByte();
+  29   1              I2CSendAck(1);
+  30   1              I2CStop();
+  31   1              return val;
+  32   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =     90    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----       4
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)
