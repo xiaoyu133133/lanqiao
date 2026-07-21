@@ -1,4 +1,6 @@
 #include <STC15F2K60S2.H>
+#include <stdio.h>
+#include <string.h>
 #include "timer.h"
 #include "seg.h"
 #include "key.h"
@@ -9,15 +11,17 @@
 #include "ds13.h"
 #include "ne.h"
 #include "sound.h"
+#include "serial.h"
 
 unsigned char Seg_Arr[8]={1,2,3+30,4,5,6+30,7,8};
+unsigned char Serial_Buf[20]={0};
 unsigned char Time[3]={12,15,30}; //时-分-秒
 unsigned char Led=0xff;//1111 1111 代表全亮
 
-unsigned char Seg_Count=0,Key_Count=0,Pcf_Count=0;
+unsigned char Seg_Count=0,Key_Count=0,Pcf_Count=0,Serial_Count=0;
 unsigned int Ds18_Count=0,At24_Count=0,Ds13_Count=0,Ne_Count=0,Sound_Count=0;
 
-unsigned char Seg_Index=0;
+unsigned char Seg_Index=0,Serial_Index=0;
 unsigned char Seg_Mode=0;
 unsigned char Pcf_Val=0,At24_Val=0,Sound_Val=0;
 unsigned int Freq=0;
@@ -31,6 +35,10 @@ void Timer1_Isr(void) interrupt 3
 	{
 		Ne_Count=0;
 		Freq=Ne_Read();
+	}
+	if(Serial_Index)
+	{
+		Serial_Count++;
 	}
 	Seg_Write(Seg_Index,Seg_Arr[Seg_Index]%30,Seg_Arr[Seg_Index]/30);
 	Led_Write(Led);
@@ -124,10 +132,21 @@ void Sound_Proc(void)
 	Sound_Val=Sound_Read();
 }
 
+void Serial_Proc(void)
+{
+	if(Serial_Count<10) return;
+	Serial_Count=0;
+	Serial_Buf[Serial_Index]=0; //停止符
+	printf(Serial_Buf);
+	Serial_Index=0;
+	memset(Serial_Buf,0,20);	
+}
+
 void main()
 {
 	Timer0_Init();
 	Timer1_Init();
+	Uart1_Init();
 	Ds13_Init();
 	At24_Write(0x00,0xaa);
 	while(1)
@@ -139,5 +158,29 @@ void main()
 		At24_Proc();
 		Ds13_Proc();
 		Sound_Proc();
+		Serial_Proc();
 	}
+}
+
+void Uart1_Isr(void) interrupt 4
+{
+	if (TI)				//检测串口1发送中断
+	{
+		TI = 0;			//清除串口1发送中断请求位
+	}
+	if (RI)				//检测串口1接收中断
+	{
+		RI = 0;			//清除串口1接收中断请求位
+		Serial_Buf[Serial_Index]=SBUF;
+		Serial_Index++;
+		Serial_Count=0;
+	}
+}
+
+extern char putchar (char c)
+{
+	SBUF=c;
+	while(TI==0);//TI=1
+	TI=0;
+	return c;
 }

@@ -10,6 +10,7 @@
 ".\Objects\at24.obj",
 ".\Objects\ds13.obj",
 ".\Objects\ne.obj",
-".\Objects\sound.obj" 
+".\Objects\sound.obj",
+".\Objects\serial.obj" 
 TO ".\Objects\1" 
 PRINT(".\Listings\1.m51") RAMSIZE(256) 
