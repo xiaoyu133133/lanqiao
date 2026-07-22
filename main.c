@@ -20,9 +20,10 @@ unsigned char Time[3]={12,15,30}; //时-分-秒
 unsigned char Led=0xff;//1111 1111 代表全亮
 
 unsigned char Seg_Count=0,Key_Count=0,Pcf_Count=0,Serial_Count=0;
-unsigned int Ds18_Count=0,At24_Count=0,Ds13_Count=0,Ne_Count=0,Sound_Count=0,Relay_Count=0;
+unsigned int Ds18_Count=0,At24_Count=0,Ds13_Count=0,Ne_Count=0,Sound_Count=0,Relay_Count=0,Key4_Count=0;
 
 unsigned char Seg_Index=0,Serial_Index=0;
+unsigned char Key4_State=0;
 unsigned char Seg_Mode=0;
 unsigned char Pcf_Val=0,At24_Val=0,Sound_Val=0;
 unsigned char Relay_Val=0;
@@ -42,6 +43,19 @@ void Timer1_Isr(void) interrupt 3
 	if(Serial_Index)
 	{
 		Serial_Count++;
+	}
+	if(Key4_State==1)
+	{
+		Key4_Count++;
+		if(Key4_Count>=1000)
+		{
+			Key4_Count=0;
+			Led=~Led;
+		}
+	}
+	else
+	{
+		Key4_Count=0;
 	}
 	Seg_Write(Seg_Index,Seg_Arr[Seg_Index]%30,Seg_Arr[Seg_Index]/30);
 	Led_Write(Led);
@@ -97,6 +111,11 @@ void Key_Proc(void)
 	{
 		Seg_Mode++;Seg_Mode%=3;
 	}
+	if(val==4)
+	{
+		Key4_State=1;
+	}
+	else Key4_State=0;
 	old = val;
 }
 
